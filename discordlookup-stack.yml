@@ -1,0 +1,120 @@
+version: '3.9'
+
+services:
+  website:
+    image: 'ghcr.io/knyq/iblislookup:main'
+    restart: unless-stopped
+    deploy:
+      replicas: 3
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 500M
+        reservations:
+          cpus: '0.25'
+          memory: 250M
+      update_config:
+        parallelism: 1
+        delay: 30s
+        failure_action: continue
+        order: start-first
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+        delay: 60s
+    environment:
+      APP_NAME: IblisLookup
+      APP_ENV: production
+      APP_KEY: ''
+      APP_DEBUG: 'false'
+      APP_URL: https://iblislookup.example.com
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: postgres
+      DB_USERNAME: postgres
+      DB_PASSWORD: CHANGE_ME
+      REDIS_HOST: dragonfly
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: CHANGE_ME
+      CACHE_DRIVER: redis
+      SESSION_DRIVER: redis
+      SENTRY_LARAVEL_DSN: ''
+      SENTRY_TRACES_SAMPLE_RATE: 1.0
+      DISCORD_CLIENT_ID: CHANGE_ME_CLIENT_ID
+      DISCORD_CLIENT_SECRET: ''
+      DISCORD_BOT_TOKEN: ''
+      DISCORD_REDIRECT_URI: https://iblislookup.example.com/auth/callback
+      DISCORD_GUILD_ID: ''
+      DISCORD_INVITE_URL: https://discord.com/oauth2/authorize?client_id=CHANGE_ME_CLIENT_ID&permissions=275951963136&scope=bot%20applications.commands
+      DISCORD_EXPERIMENTS_WORKER: https://experiments.workers.discordlookup.com
+      PLAUSIBLE_URL: ''
+      PLAUSIBLE_WEBSITE_DOMAIN: ''
+      LEGAL_FIRSTNAME: ''
+      LEGAL_LASTNAME: ''
+      LEGAL_ADDRESS: ''
+      LEGAL_ADDRESS_ADDITIONAL: ''
+      LEGAL_ZIPCODE: ''
+      LEGAL_CITY: ''
+      LEGAL_COUNTRY: ''
+      LEGAL_PHONE: ''
+      LEGAL_EMAIL: ''
+    ports:
+      - 8080:8080
+    networks:
+      - discordlookup
+    depends_on:
+      - postgres
+      - dragonfly
+  postgres:
+    image: postgres:17.2
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 4G
+        reservations:
+          cpus: '1.00'
+          memory: 1G
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: CHANGE_ME
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - type: tmpfs
+        target: /dev/shm
+    networks:
+      - discordlookup
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-q', '-d', 'postgres', '-U', 'postgres']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  dragonfly:
+    image: ghcr.io/dragonflydb/dragonfly:v1.25.4
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 500M
+        reservations:
+          cpus: '0.25'
+          memory: 250M
+    ulimits:
+      memlock: -1
+    environment:
+      DFLY_requirepass: CHANGE_ME
+    volumes:
+      - dragonfly:/data
+    networks:
+      - discordlookup
+
+volumes:
+  postgres:
+  dragonfly:
+
+networks:
+  discordlookup:

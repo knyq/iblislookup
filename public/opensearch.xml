@@ -1,0 +1,8 @@
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/" xmlns:moz="http://www.mozilla.org/2006/browser/search/">
+    <ShortName>IblisLookup</ShortName>
+    <LongName>IblisLookup</LongName>
+    <Description>Décode les snowflakes et inspecte utilisateurs, serveurs et applications Discord</Description>
+    <InputEncoding>UTF-8</InputEncoding>
+    <Image width="64" height="64" type="image/png">/images/branding/favicon/favicon.png</Image>
+    <Url type="text/html" method="get" template="/snowflake/{searchTerms}"/>
+</OpenSearchDescription>

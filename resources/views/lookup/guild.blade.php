@@ -1,0 +1,74 @@
+<div>
+    <h2 class="page-title">{{ __('Guild Lookup') }}</h2>
+    <div class="py-12 xl:max-w-3xl mx-auto px-4 lg:px-10 space-y-3">
+        <x-input-prepend-icon icon="far fa-snowflake">
+            <input
+                wire:model="snowflake"
+                wire:keydown.enter="fetchGuild"
+                type="number"
+                placeholder="{{ __('Guild ID') }}"
+                class="input pl-12 pr-5 py-3 leading-6 w-full"
+                autofocus
+            />
+        </x-input-prepend-icon>
+
+        <button
+            wire:click="fetchGuild"
+            wire:loading.attr="disabled"
+            type="button"
+            class="inline-flex justify-center items-center gap-2 border font-semibold px-4 py-2 leading-6 w-full btn-primary"
+        >
+            <span wire:loading.remove>{{ __('Fetch Discord Information') }}</span>
+            <span wire:loading><i class="fas fa-spinner fa-spin"></i> {{ __('Fetching...') }}</span>
+        </button>
+
+        @if($errorMessage)
+            <x-error-message>
+                {{ $errorMessage }}
+            </x-error-message>
+        @endif
+
+        @if($rateLimitHit)
+            <x-error-message>
+                {{ __('You send too many requests!') }}
+                @auth
+                    {{ __('Please try again in :SECONDS seconds.', ['seconds' => $rateLimitAvailableIn ]) }}
+                @endauth
+                @guest
+                    {{ __('Please try again in :SECONDS seconds or log in with your Discord account to increase the limit.', ['seconds' => $rateLimitAvailableIn ]) }}
+                @endguest
+            </x-error-message>
+        @endif
+
+        @if($guildData)
+            <x-guild-card :guild="$guildData" invite-type="0" />
+
+            @if(array_key_exists('emojis', $guildData) && !empty($guildData['emojis']))
+                <x-emoji-card :emojis="$guildData['emojis']" :guildId="$guildData['id']" />
+            @endif
+
+            @if(array_key_exists('stickers', $guildData) && !empty($guildData['stickers']))
+                <x-sticker-card :stickers="$guildData['stickers']" :guildId="$guildData['id']" />
+            @endif
+        @endif
+
+        @if($snowflakeDate && empty($guildData))
+            <x-error-message>
+                <p>{{ __('No Discord guild could be found for the entered Snowflake.') }}</p>
+                <p>{!! __('If you want to search for a :user or :application instead, check out our other tools.', ['user' => '<a href="' . route('userlookup', ['snowflake' => $snowflake]) . '" class="link">user</a>', 'application' => '<a href="' . route('applicationlookup', ['snowflake' => $snowflake]) . '" class="link">application</a>']) !!}</p>
+            </x-error-message>
+        @endif
+    </div>
+</div>
+
+@script
+<script>
+    const getInviteInfo = async (inviteCode) => {
+        if (!inviteCode) return;
+        $wire.processInviteJson(await fetchDiscordInvite(inviteCode));
+    };
+
+    $wire.on('getInviteInfo', ({ inviteCode }) => getInviteInfo(inviteCode));
+    getInviteInfo(@js($guildData['instantInviteUrlCode'] ?? null));
+</script>
+@endscript

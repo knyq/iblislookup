@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /legal-notice
+Disallow: /privacy-policy
+Disallow: /terms-of-service
+
+Sitemap: https://discordlookup.com/sitemap.xml

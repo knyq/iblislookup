@@ -1,0 +1,15 @@
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/public/sitemap.xml
+/storage/*.key
+/resources/views/legal/content/*.blade.php
+/vendor
+.env
+.env.backup
+.phpunit.result.cache
+docker-compose.override.yml
+npm-debug.log
+/.idea
+/.vscode
